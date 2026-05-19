@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rotina Suprimentos 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap');
+
+  :root {
+    --bg: #F4F3EF;
+    --surface: #FFFFFF;
+    --surface-2: #EEEDE8;
+    --border: #E0DED7;
+    --text-primary: #1C1B18;
+    --text-secondary: #6B6860;
+    --text-muted: #9E9C94;
+
+    --daily-bg: #FFF3CD;
+    --daily-border: #E8C94B;
+    --daily-text: #7A5C00;
+    --daily-dot: #D4AA00;
+
+    --weekly-bg: #D6EAF8;
+    --weekly-border: #7FB3D3;
+    --weekly-text: #1A5276;
+    --weekly-dot: #2E86C1;
+
+    --cafe-bg: #D5F5E3;
+    --cafe-border: #82C99A;
+    --cafe-text: #1E6B3A;
+    --cafe-dot: #27AE60;
+
+    --inovacao-bg: #E8DAEF;
+    --inovacao-border: #C39BD3;
+    --inovacao-text: #5B2C6F;
+    --inovacao-dot: #8E44AD;
+
+    --accent: #3D6B55;
+    --month-nav-active: #1C1B18;
+
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.13);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--text-primary);
+    color: #fff;
+    padding: 32px 48px 28px;
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .header-title span { color: #A8C5A0; font-style: italic; }
+  .header-sub {
+    font-size: 0.8rem;
+    color: #9E9C94;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  /* ── LEGEND ── */
+  .legend-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 48px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .legend-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: default;
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .legend-text { font-size: 0.8rem; color: var(--text-secondary); }
+  .legend-text strong { color: var(--text-primary); font-weight: 600; }
+
+  /* ── MONTH NAVIGATION ── */
+  .month-nav-wrap {
+    padding: 24px 48px 0;
+  }
+  .month-nav {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .month-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 8px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 99px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    letter-spacing: 0.02em;
+  }
+  .month-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: #EAF3EC;
+  }
+  .month-btn.active {
+    background: var(--text-primary);
+    color: #fff;
+    border-color: var(--text-primary);
+  }
+
+  /* ── CALENDAR WRAPPER ── */
+  .calendar-section { display: none; padding: 24px 48px 0; }
+  .calendar-section.active { display: block; }
+
+  .month-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--text-primary);
+    margin-bottom: 18px;
+    letter-spacing: -0.01em;
+  }
+  .month-title span { color: var(--text-muted); font-style: italic; font-size: 1rem; margin-left: 10px; }
+
+  /* ── CALENDAR GRID ── */
+  .cal-grid {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .cal-header {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .cal-header-cell {
+    padding: 10px 12px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .cal-body {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .cal-day {
+    min-height: 120px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 10px 8px;
+    position: relative;
+    transition: background 0.12s;
+  }
+  .cal-day:nth-child(5n) { border-right: none; }
+  .cal-day.empty {
+    background: var(--surface-2);
+    opacity: 0.5;
+  }
+  .cal-day.today { background: #FDFCF7; }
+
+  .day-num {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .day-num.weekend { color: #CCC; }
+
+  /* ── EVENT CARDS ── */
+  .event-card {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 4px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: filter 0.15s, transform 0.12s;
+    line-height: 1.2;
+    user-select: none;
+  }
+  .event-card:hover { filter: brightness(0.94); transform: translateX(1px); }
+  .event-card:active { transform: scale(0.97); }
+
+  .event-card.daily    { background: var(--daily-bg);    border-left-color: var(--daily-border);    color: var(--daily-text); }
+  .event-card.weekly   { background: var(--weekly-bg);   border-left-color: var(--weekly-border);   color: var(--weekly-text); }
+  .event-card.cafe     { background: var(--cafe-bg);     border-left-color: var(--cafe-border);     color: var(--cafe-text); }
+  .event-card.inovacao { background: var(--inovacao-bg); border-left-color: var(--inovacao-border); color: var(--inovacao-text); }
+
+  .event-dot {
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  }
+  .daily .event-dot    { background: var(--daily-dot); }
+  .weekly .event-dot   { background: var(--weekly-dot); }
+  .cafe .event-dot     { background: var(--cafe-dot); }
+  .inovacao .event-dot { background: var(--inovacao-dot); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(28,27,24,0.45);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(3px);
+    animation: fadeIn 0.15s ease;
+  }
+  .modal-overlay.open { display: flex; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    max-width: 420px;
+    width: 90%;
+    overflow: hidden;
+    animation: slideUp 0.2s ease;
+  }
+  .modal-top {
+    padding: 22px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .modal-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+  .modal-icon.daily    { background: var(--daily-bg); }
+  .modal-icon.weekly   { background: var(--weekly-bg); }
+  .modal-icon.cafe     { background: var(--cafe-bg); }
+  .modal-icon.inovacao { background: var(--inovacao-bg); }
+
+  .modal-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    color: var(--text-primary);
+  }
+  .modal-date {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+    letter-spacing: 0.04em;
+  }
+  .modal-body { padding: 18px 24px 22px; }
+  .modal-meta {
+    display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .modal-meta-pill {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+  }
+  .modal-meta-pill.daily    { background: var(--daily-bg);    color: var(--daily-text); }
+  .modal-meta-pill.weekly   { background: var(--weekly-bg);   color: var(--weekly-text); }
+  .modal-meta-pill.cafe     { background: var(--cafe-bg);     color: var(--cafe-text); }
+  .modal-meta-pill.inovacao { background: var(--inovacao-bg); color: var(--inovacao-text); }
+
+  .modal-desc {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+  .modal-close-btn {
+    display: block;
+    margin-top: 18px;
+    width: 100%;
+    padding: 10px;
+    background: var(--text-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: opacity 0.15s;
+  }
+  .modal-close-btn:hover { opacity: 0.85; }
+
+  /* ── WEEK-ROW LABEL (opcional) ── */
+  .week-label {
+    grid-column: 1 / -1;
+    padding: 4px 12px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 700px) {
+    .header { padding: 20px 18px 18px; }
+    .legend-bar { padding: 12px 18px; gap: 14px; }
+    .month-nav-wrap { padding: 16px 18px 0; }
+    .calendar-section { padding: 16px 18px 0; }
+    .cal-day { min-height: 90px; padding: 7px 6px 5px; }
+    .event-card { font-size: 0.62rem; padding: 3px 5px; }
+    .day-num { font-size: 0.72rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="header-sub">Calendário Operacional · 2026</div>
+    <div class="header-title">Rotina <span>Suprimentos</span></div>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend-bar">
+  <span class="legend-label">Legenda:</span>
+
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--daily-dot)"></div>
+    <div class="legend-text"><strong>Daily</strong> — 15 min manhã + 5 min tarde · Diário (Seg–Sex)</div>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--weekly-dot)"></div>
+    <div class="legend-text"><strong>Weekly</strong> — 30 min · Toda Terça-feira</div>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--cafe-dot)"></div>
+    <div class="legend-text"><strong>Café com Cotação</strong> — 30 min · 1ª Segunda do mês</div>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--inovacao-dot)"></div>
+    <div class="legend-text"><strong>Projeto Inovação</strong> — 30–60 min · Toda Sexta-feira</div>
+  </div>
+</div>
+
+<!-- MONTH NAVIGATION -->
+<div class="month-nav-wrap">
+  <div class="month-nav" id="monthNav"></div>
+</div>
+
+<!-- CALENDAR SECTIONS (inserted by JS) -->
+<div id="calendarContainer"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-top">
+      <div class="modal-icon" id="modalIcon">📅</div>
+      <div>
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-date" id="modalDate"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <button class="modal-close-btn" onclick="document.getElementById('modalOverlay').classList.remove('open')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA DEFINITIONS ────────────────────────────────────────────────
+const MONTHS = [
+  { idx: 5,  name: 'Junho',     short: 'Jun' },
+  { idx: 6,  name: 'Julho',     short: 'Jul' },
+  { idx: 7,  name: 'Agosto',    short: 'Ago' },
+  { idx: 8,  name: 'Setembro',  short: 'Set' },
+  { idx: 9,  name: 'Outubro',   short: 'Out' },
+  { idx: 10, name: 'Novembro',  short: 'Nov' },
+  { idx: 11, name: 'Dezembro',  short: 'Dez' }
+];
+
+const WEEK_DAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'];
+const WEEK_DAYS_LONG = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira'];
+
+const EVENTS = {
+  daily: {
+    id: 'daily',
+    label: 'Daily',
+    icon: '☀️',
+    duration: '15 min (manhã) + 5 min (tarde)',
+    desc: 'Manhã (15 min): Alinhamento das atividades diárias prioritárias e identificação de restrições. Tarde (5 min): Alinhamento de fechamento — o que foi feito, o que não deu tempo de fazer e o porquê.',
+    cls: 'daily',
+    shortLabel: 'Daily'
+  },
+  weekly: {
+    id: 'weekly',
+    label: 'Weekly',
+    icon: '📋',
+    duration: '30 minutos',
+    desc: 'Fechamento do ciclo semanal de pedidos das obras. Divisão de demandas e atribuição de prioridades utilizando a Curva ABC. Meta: finalizar todas as demandas até a sexta-feira da mesma semana.',
+    cls: 'weekly',
+    shortLabel: 'Weekly'
+  },
+  cafe: {
+    id: 'cafe',
+    label: 'Café com Cotação',
+    icon: '☕',
+    duration: '30 minutos',
+    desc: 'Reunião mensal de resultados. Acompanhamento de KPIs e metas do setor.',
+    cls: 'cafe',
+    shortLabel: 'Café c/ Cotação'
+  },
+  inovacao: {
+    id: 'inovacao',
+    label: 'Projeto Inovação',
+    icon: '🚀',
+    duration: '30 a 60 minutos',
+    desc: 'Verificação do andamento das atividades dos projetos de inovação. Fracionamento dos projetos em etapas menores. Utilização do Miro para o desenho e mapeamento das etapas.',
+    cls: 'inovacao',
+    shortLabel: 'Inovação'
+  }
+};
+
+const DAY_NAMES_BR = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const MONTH_NAMES_BR = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+// ─── HELPER: get events for a given Date ─────────────────────────────
+function getEventsForDay(date) {
+  const dow = date.getDay(); // 0=Sun 1=Mon ... 6=Sat
+  if (dow === 0 || dow === 6) return []; // weekend
+
+  const events = [];
+  const year = date.getFullYear();
+  const month = date.getMonth();
+  const day = date.getDate();
+
+  // Daily → all weekdays
+  events.push(EVENTS.daily);
+
+  // Weekly (Tuesday = 2)
+  if (dow === 2) {
+    events.push(EVENTS.weekly);
+  }
+
+  // Café com Cotação → first Monday of month
+  if (dow === 1) {
+    // First Monday: day <= 7
+    if (day <= 7) {
+      events.push(EVENTS.cafe);
+    }
+  }
+
+  // Projeto Inovação → all Fridays
+  if (dow === 5) {
+    events.push(EVENTS.inovacao);
+  }
+
+  return events;
+}
+
+// ─── BUILD CALENDAR ───────────────────────────────────────────────────
+function buildCalendar() {
+  const nav = document.getElementById('monthNav');
+  const container = document.getElementById('calendarContainer');
+
+  MONTHS.forEach((m, mi) => {
+    // NAV BUTTON
+    const btn = document.createElement('button');
+    btn.className = 'month-btn' + (mi === 0 ? ' active' : '');
+    btn.textContent = m.name;
+    btn.dataset.mi = mi;
+    btn.addEventListener('click', () => switchMonth(mi));
+    nav.appendChild(btn);
+
+    // SECTION
+    const section = document.createElement('div');
+    section.className = 'calendar-section' + (mi === 0 ? ' active' : '');
+    section.id = 'section-' + mi;
+    section.innerHTML = buildMonthHTML(m, 2026);
+    container.appendChild(section);
+  });
+}
+
+function buildMonthHTML(m, year) {
+  const monthIdx = m.idx;
+  const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+  const firstDay = new Date(year, monthIdx, 1).getDay(); // 0=Sun
+
+  // Convert to Mon-based: Mon=0 ... Sun=6
+  // If firstDay=0 (Sun) → 6; else firstDay-1
+  const firstWeekday = (firstDay === 0) ? 6 : (firstDay - 1);
+
+  // We show Mon–Fri only. Build a flat array of cells per row.
+  // Each row = [Mon, Tue, Wed, Thu, Fri]
+  // firstWeekday: 0=Mon,1=Tue,...,4=Fri,5=Sat(skip),6=Sun(skip)
+
+  let html = `<div class="month-title">${m.name} <span>${year}</span></div>`;
+  html += `<div class="cal-grid">`;
+  html += `<div class="cal-header">`;
+  WEEK_DAYS.forEach(d => { html += `<div class="cal-header-cell">${d}</div>`; });
+  html += `</div>`;
+  html += `<div class="cal-body" id="body-${monthIdx}">`;
+
+  // Figure out which calendar day # falls on which Mon-Fri column
+  // We iterate week by week
+  // Find the first Monday on or before day 1
+  // dayOfWeek of day 1 in 0=Mon basis: firstWeekday
+  // Days before day 1 in first row: firstWeekday (if <=4, else we skip that row)
+
+  // Build rows
+  let currentDay = 1;
+  let colOfDay1 = firstWeekday; // 0=Mon...4=Fri, 5=Sat,6=Sun
+
+  // If day 1 lands on Sat or Sun, advance to next Mon
+  // colOfDay1 tells us which weekday col day 1 falls in (within Mon-Fri view)
+  // For Sat (5) or Sun (6): the first visible day is next Mon
+
+  // We'll iterate by weeks (Mon to Fri), filling in actual day numbers
+  // startOffset: how many Mon-Fri cells are empty before day 1
+  // If day1 is Mon: startOffset=0; Tue:1; Wed:2; Thu:3; Fri:4; Sat/Sun: next Mon=0 but day# must advance
+
+  let startOffset;
+  let firstVisibleDay;
+  if (colOfDay1 <= 4) {
+    startOffset = colOfDay1; // 0..4
+    firstVisibleDay = 1;
+  } else {
+    // day 1 is on Sat(5) or Sun(6), next Mon is day 2 (for Sun) or day 3 (for Sat)
+    startOffset = 0;
+    firstVisibleDay = (colOfDay1 === 6) ? 2 : 3; // Sun→Mon is +1; Sat→Mon is +2
+    // Adjust: If colOfDay1=5 (Sat), Mon is day 1+2=3
+    //         If colOfDay1=6 (Sun), Mon is day 1+1=2
+    firstVisibleDay = colOfDay1 === 5 ? 3 : 2;
+  }
+
+  // Total Mon-Fri cells needed
+  let rows = [];
+  let row = [];
+  // Fill empty cells at start
+  for (let i = 0; i < startOffset; i++) row.push(null);
+  // Fill actual days — skip Sat/Sun
+  // We need to map calendar days to Mon-Fri columns
+  // For each calendar day from 1..daysInMonth, get its Mon-Fri position
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(year, monthIdx, d);
+    const dow = date.getDay(); // 0=Sun 1=Mon ... 6=Sat
+    if (dow === 0 || dow === 6) continue; // skip Sat/Sun
+    row.push(d);
+    if (row.length === 5) { rows.push(row); row = []; }
+  }
+  if (row.length > 0) {
+    while (row.length < 5) row.push(null);
+    rows.push(row);
+  }
+
+  rows.forEach((r, ri) => {
+    r.forEach((d, ci) => {
+      if (d === null) {
+        html += `<div class="cal-day empty"></div>`;
+      } else {
+        const date = new Date(year, monthIdx, d);
+        const evs = getEventsForDay(date);
+        const dateStr = `${d < 10 ? '0'+d : d}/${(monthIdx+1) < 10 ? '0'+(monthIdx+1) : (monthIdx+1)}/2026`;
+        const weekdayName = WEEK_DAYS_LONG[ci]; // 0=seg...4=sex
+        html += `<div class="cal-day">`;
+        html += `<div class="day-num">${d}</div>`;
+        evs.forEach(ev => {
+          html += `<div class="event-card ${ev.cls}" onclick="openModal('${ev.id}','${dateStr}','${weekdayName}')" title="${ev.label}">
+            <div class="event-dot"></div>${ev.shortLabel}
+          </div>`;
+        });
+        html += `</div>`;
+      }
+    });
+  });
+
+  html += `</div></div>`;
+  return html;
+}
+
+// ─── MONTH SWITCH ─────────────────────────────────────────────────────
+function switchMonth(mi) {
+  document.querySelectorAll('.month-btn').forEach((b,i) => b.classList.toggle('active', i===mi));
+  document.querySelectorAll('.calendar-section').forEach((s,i) => s.classList.toggle('active', i===mi));
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────
+function openModal(eventId, dateStr, weekdayName) {
+  const ev = EVENTS[eventId];
+  document.getElementById('modalIcon').className = 'modal-icon ' + ev.cls;
+  document.getElementById('modalIcon').textContent = ev.icon;
+  document.getElementById('modalTitle').textContent = ev.label;
+  document.getElementById('modalDate').textContent = `${weekdayName.charAt(0).toUpperCase() + weekdayName.slice(1)}, ${dateStr}`;
+  document.getElementById('modalMeta').innerHTML = `
+    <span class="modal-meta-pill ${ev.cls}">⏱ ${ev.duration}</span>
+    <span class="modal-meta-pill ${ev.cls}">${
+      ev.id === 'daily' ? '📅 Diário (Seg–Sex)' :
+      ev.id === 'weekly' ? '📅 Toda Terça-feira' :
+      ev.id === 'cafe' ? '📅 1ª Segunda do mês' :
+      '📅 Toda Sexta-feira'
+    }</span>
+  `;
+  document.getElementById('modalDesc').textContent = ev.desc;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('modalOverlay').classList.remove('open');
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+buildCalendar();
+</script>
+</body>
+</html>

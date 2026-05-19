@@ -3,603 +3,578 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rotina Suprimentos 2026</title>
+<title>Rotina Suprimentos · 2026</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap');
 
-  :root {
-    --bg: #F4F3EF;
-    --surface: #FFFFFF;
-    --surface-2: #EEEDE8;
-    --border: #E0DED7;
-    --text-primary: #1C1B18;
-    --text-secondary: #6B6860;
-    --text-muted: #9E9C94;
+/* ═══════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --bg:          #F7F6F2;
+  --surface:     #FFFFFF;
+  --surface-2:   #EEECEA;
+  --border:      #E2E0DA;
+  --border-soft: #EDEBE6;
 
-    --daily-bg: #FFF3CD;
-    --daily-border: #E8C94B;
-    --daily-text: #7A5C00;
-    --daily-dot: #D4AA00;
+  --text-1: #1A1916;
+  --text-2: #5C5A54;
+  --text-3: #9B998F;
 
-    --weekly-bg: #D6EAF8;
-    --weekly-border: #7FB3D3;
-    --weekly-text: #1A5276;
-    --weekly-dot: #2E86C1;
+  --accent:      #3A6349;
+  --accent-soft: #EAF3EC;
 
-    --cafe-bg: #D5F5E3;
-    --cafe-border: #82C99A;
-    --cafe-text: #1E6B3A;
-    --cafe-dot: #27AE60;
+  /* event palette */
+  --daily-bg:#FFF8DC;   --daily-bd:#E8C94B;  --daily-tx:#7A5C00;  --daily-dot:#D4AA00;
+  --weekly-bg:#D6EAF8;  --weekly-bd:#7FB3D3; --weekly-tx:#1A5276; --weekly-dot:#2E86C1;
+  --cafe-bg:#D5F5E3;    --cafe-bd:#82C99A;   --cafe-tx:#1E6B3A;   --cafe-dot:#27AE60;
+  --innov-bg:#E8DAEF;   --innov-bd:#C39BD3;  --innov-tx:#5B2C6F;  --innov-dot:#8E44AD;
 
-    --inovacao-bg: #E8DAEF;
-    --inovacao-border: #C39BD3;
-    --inovacao-text: #5B2C6F;
-    --inovacao-dot: #8E44AD;
+  /* obra badge palette */
+  --be01:#FDE8D8; --be03:#D8EDF5; --be06:#DFF5D8; --be09:#F5D8F5; --supr:#FFF3CD; --obra:#E8DAEF;
 
-    --accent: #3D6B55;
-    --month-nav-active: #1C1B18;
+  --radius:10px; --radius-sm:6px; --radius-xs:4px;
+  --shadow:0 2px 10px rgba(0,0,0,.06); --shadow-lg:0 8px 32px rgba(0,0,0,.12);
+  --transition:.15s ease;
+}
 
-    --radius: 10px;
-    --radius-sm: 6px;
-    --shadow: 0 2px 12px rgba(0,0,0,0.07);
-    --shadow-lg: 0 8px 32px rgba(0,0,0,0.13);
-  }
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height:100%; }
 
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text-primary);
-    min-height: 100vh;
-    padding: 0 0 60px;
-  }
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text-1);
+  font-size:14px;
+  line-height:1.5;
+}
 
-  /* ── HEADER ── */
-  .header {
-    background: var(--text-primary);
-    color: #fff;
-    padding: 32px 48px 28px;
-    display: flex;
-    align-items: flex-end;
-    gap: 20px;
-    flex-wrap: wrap;
-  }
-  .header-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: 2.2rem;
-    letter-spacing: -0.02em;
-    line-height: 1;
-  }
-  .header-title span { color: #A8C5A0; font-style: italic; }
-  .header-sub {
-    font-size: 0.8rem;
-    color: #9E9C94;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
+/* ═══════════════════════════════════════════
+   TOP APP BAR
+═══════════════════════════════════════════ */
+.app-bar {
+  background:var(--text-1);
+  display:flex;
+  align-items:center;
+  gap:0;
+  padding:0 32px;
+  height:52px;
+  position:sticky;
+  top:0;
+  z-index:200;
+}
+.app-brand {
+  font-family:'DM Serif Display',serif;
+  font-size:1.05rem;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-right:32px;
+  white-space:nowrap;
+}
+.app-brand em { color:#A8C5A0; font-style:italic; }
+.app-brand .dot { width:5px;height:5px;border-radius:50%;background:#A8C5A0;flex-shrink:0; }
 
-  /* ── LEGEND ── */
-  .legend-bar {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 16px 48px;
-    display: flex;
-    gap: 24px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-  .legend-label {
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin-right: 4px;
-  }
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: default;
-  }
-  .legend-dot {
-    width: 10px; height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .legend-text { font-size: 0.8rem; color: var(--text-secondary); }
-  .legend-text strong { color: var(--text-primary); font-weight: 600; }
+.tab-nav { display:flex; gap:2px; height:100%; }
+.tab-btn {
+  font-family:'DM Sans',sans-serif;
+  font-size:.78rem;
+  font-weight:500;
+  letter-spacing:.04em;
+  color:rgba(255,255,255,.45);
+  background:none;
+  border:none;
+  border-bottom:2px solid transparent;
+  padding:0 16px;
+  cursor:pointer;
+  height:100%;
+  transition:color var(--transition), border-color var(--transition);
+  white-space:nowrap;
+}
+.tab-btn:hover { color:rgba(255,255,255,.75); }
+.tab-btn.active { color:#fff; border-bottom-color:#A8C5A0; }
 
-  /* ── MONTH NAVIGATION ── */
-  .month-nav-wrap {
-    padding: 24px 48px 0;
-  }
-  .month-nav {
-    display: flex;
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-  .month-btn {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.82rem;
-    font-weight: 500;
-    padding: 8px 18px;
-    border: 1.5px solid var(--border);
-    border-radius: 99px;
-    background: var(--surface);
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: all 0.18s ease;
-    letter-spacing: 0.02em;
-  }
-  .month-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: #EAF3EC;
-  }
-  .month-btn.active {
-    background: var(--text-primary);
-    color: #fff;
-    border-color: var(--text-primary);
-  }
+/* ═══════════════════════════════════════════
+   TAB PANELS
+═══════════════════════════════════════════ */
+.tab-panel { display:none; animation:fadeUp .2s ease; }
+.tab-panel.active { display:block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
 
-  /* ── CALENDAR WRAPPER ── */
-  .calendar-section { display: none; padding: 24px 48px 0; }
-  .calendar-section.active { display: block; }
+/* ─── LEGEND BAR ─── */
+.legend-bar {
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:12px 32px;
+  display:flex; gap:20px; flex-wrap:wrap; align-items:center;
+}
+.legend-lbl { font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);margin-right:4px; }
+.legend-item { display:flex;align-items:center;gap:7px; }
+.legend-dot { width:9px;height:9px;border-radius:50%;flex-shrink:0; }
+.legend-text { font-size:.75rem;color:var(--text-2); }
+.legend-text b { color:var(--text-1);font-weight:600; }
 
-  .month-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: 1.6rem;
-    color: var(--text-primary);
-    margin-bottom: 18px;
-    letter-spacing: -0.01em;
-  }
-  .month-title span { color: var(--text-muted); font-style: italic; font-size: 1rem; margin-left: 10px; }
+/* ─── MONTH NAV ─── */
+.month-nav-wrap { padding:20px 32px 0; }
+.month-nav { display:flex;gap:4px;flex-wrap:wrap; }
+.month-btn {
+  font-family:'DM Sans',sans-serif; font-size:.78rem; font-weight:500;
+  padding:6px 16px; border:1.5px solid var(--border); border-radius:99px;
+  background:var(--surface); color:var(--text-2); cursor:pointer;
+  transition:all var(--transition);
+}
+.month-btn:hover { border-color:var(--accent);color:var(--accent);background:var(--accent-soft); }
+.month-btn.active { background:var(--text-1);color:#fff;border-color:var(--text-1); }
 
-  /* ── CALENDAR GRID ── */
-  .cal-grid {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-    box-shadow: var(--shadow);
-  }
+/* ─── CALENDAR ─── */
+.cal-section { display:none; padding:20px 32px 40px; }
+.cal-section.active { display:block; }
+.cal-month-title {
+  font-family:'DM Serif Display',serif; font-size:1.5rem;
+  color:var(--text-1); margin-bottom:16px; letter-spacing:-.01em;
+}
+.cal-month-title span { color:var(--text-3);font-style:italic;font-size:.95rem;margin-left:8px; }
 
-  .cal-header {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    background: var(--surface-2);
-    border-bottom: 1px solid var(--border);
-  }
-  .cal-header-cell {
-    padding: 10px 12px;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    text-align: center;
-  }
+.cal-grid { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow); }
+.cal-head { display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface-2);border-bottom:1px solid var(--border); }
+.cal-head-cell { padding:9px 10px;font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);text-align:center; }
+.cal-body { display:grid;grid-template-columns:repeat(5,1fr); }
 
-  .cal-body {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-  }
+.cal-day { min-height:110px;border-right:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);padding:8px 8px 6px;transition:background var(--transition); }
+.cal-day:nth-child(5n) { border-right:none; }
+.cal-day.empty { background:var(--surface-2);opacity:.55; }
 
-  .cal-day {
-    min-height: 120px;
-    border-right: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    padding: 10px 10px 8px;
-    position: relative;
-    transition: background 0.12s;
-  }
-  .cal-day:nth-child(5n) { border-right: none; }
-  .cal-day.empty {
-    background: var(--surface-2);
-    opacity: 0.5;
-  }
-  .cal-day.today { background: #FDFCF7; }
+.day-num { font-size:.75rem;font-weight:600;color:var(--text-3);margin-bottom:5px; }
 
-  .day-num {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    margin-bottom: 6px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .day-num.weekend { color: #CCC; }
+.ev-card {
+  display:flex;align-items:center;gap:4px;
+  padding:3px 6px; border-radius:var(--radius-xs); margin-bottom:3px;
+  font-size:.66rem;font-weight:500;cursor:pointer;
+  border-left:3px solid transparent;
+  transition:filter var(--transition),transform var(--transition);
+  line-height:1.2; user-select:none;
+}
+.ev-card:hover { filter:brightness(.93);transform:translateX(1px); }
+.ev-card.daily    { background:var(--daily-bg);  border-left-color:var(--daily-bd);  color:var(--daily-tx); }
+.ev-card.weekly   { background:var(--weekly-bg); border-left-color:var(--weekly-bd); color:var(--weekly-tx); }
+.ev-card.cafe     { background:var(--cafe-bg);   border-left-color:var(--cafe-bd);   color:var(--cafe-tx); }
+.ev-card.inovacao { background:var(--innov-bg);  border-left-color:var(--innov-bd);  color:var(--innov-tx); }
+.ev-dot { width:5px;height:5px;border-radius:50%;flex-shrink:0; }
+.daily .ev-dot    { background:var(--daily-dot); }
+.weekly .ev-dot   { background:var(--weekly-dot); }
+.cafe .ev-dot     { background:var(--cafe-dot); }
+.inovacao .ev-dot { background:var(--innov-dot); }
 
-  /* ── EVENT CARDS ── */
-  .event-card {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 7px;
-    border-radius: var(--radius-sm);
-    margin-bottom: 4px;
-    font-size: 0.7rem;
-    font-weight: 500;
-    cursor: pointer;
-    border-left: 3px solid transparent;
-    transition: filter 0.15s, transform 0.12s;
-    line-height: 1.2;
-    user-select: none;
-  }
-  .event-card:hover { filter: brightness(0.94); transform: translateX(1px); }
-  .event-card:active { transform: scale(0.97); }
+/* ═══════════════════════════════════════════
+   ABA 2 — PAINEL DE ATIVIDADES
+═══════════════════════════════════════════ */
+.panel-wrap { padding:24px 32px 48px;max-width:1200px; }
 
-  .event-card.daily    { background: var(--daily-bg);    border-left-color: var(--daily-border);    color: var(--daily-text); }
-  .event-card.weekly   { background: var(--weekly-bg);   border-left-color: var(--weekly-border);   color: var(--weekly-text); }
-  .event-card.cafe     { background: var(--cafe-bg);     border-left-color: var(--cafe-border);     color: var(--cafe-text); }
-  .event-card.inovacao { background: var(--inovacao-bg); border-left-color: var(--inovacao-border); color: var(--inovacao-text); }
+.panel-title {
+  font-family:'DM Serif Display',serif;font-size:1.4rem;
+  color:var(--text-1);margin-bottom:4px;
+}
+.panel-sub { font-size:.8rem;color:var(--text-3);margin-bottom:24px; }
 
-  .event-dot {
-    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
-  }
-  .daily .event-dot    { background: var(--daily-dot); }
-  .weekly .event-dot   { background: var(--weekly-dot); }
-  .cafe .event-dot     { background: var(--cafe-dot); }
-  .inovacao .event-dot { background: var(--inovacao-dot); }
+/* FORM */
+.form-card {
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px 24px;
+  box-shadow:var(--shadow);margin-bottom:24px;
+}
+.form-card-title { font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:16px; }
+.form-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px; }
+.form-group { display:flex;flex-direction:column;gap:5px; }
+.form-group.span2 { grid-column:span 2; }
+.form-label { font-size:.72rem;font-weight:600;color:var(--text-2);letter-spacing:.03em; }
+.form-input, .form-select {
+  font-family:'DM Sans',sans-serif;font-size:.82rem;
+  background:var(--bg);border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);padding:8px 10px;
+  color:var(--text-1);transition:border-color var(--transition),box-shadow var(--transition);
+  outline:none;width:100%;
+}
+.form-input:focus, .form-select:focus {
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(58,99,73,.12);
+}
+.form-actions { margin-top:16px;display:flex;gap:10px;align-items:center; }
+.btn-primary {
+  font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;
+  background:var(--text-1);color:#fff;border:none;
+  border-radius:var(--radius-sm);padding:9px 20px;cursor:pointer;
+  letter-spacing:.03em;transition:opacity var(--transition);
+}
+.btn-primary:hover { opacity:.85; }
+.btn-secondary {
+  font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:500;
+  background:var(--surface);color:var(--text-2);
+  border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  padding:8px 16px;cursor:pointer;transition:all var(--transition);
+  text-decoration:none;display:inline-flex;align-items:center;gap:6px;
+}
+.btn-secondary:hover { border-color:var(--accent);color:var(--accent);background:var(--accent-soft); }
 
-  /* ── MODAL ── */
-  .modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(28,27,24,0.45);
-    z-index: 1000;
-    align-items: center;
-    justify-content: center;
-    backdrop-filter: blur(3px);
-    animation: fadeIn 0.15s ease;
-  }
-  .modal-overlay.open { display: flex; }
+/* METRICS */
+.metrics-row { display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:24px; }
+.metric-card {
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px 16px;
+  box-shadow:var(--shadow);transition:box-shadow var(--transition);
+}
+.metric-card:hover { box-shadow:var(--shadow-lg); }
+.metric-obra { font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px; }
+.metric-hours { font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--text-1);line-height:1; }
+.metric-unit { font-size:.7rem;color:var(--text-3);margin-top:2px; }
+.metric-bar-wrap { margin-top:8px;height:4px;background:var(--border);border-radius:99px;overflow:hidden; }
+.metric-bar { height:100%;border-radius:99px;transition:width .4s ease; }
 
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes slideUp { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.obra-badge {
+  display:inline-block;font-size:.65rem;font-weight:700;
+  padding:2px 7px;border-radius:99px;letter-spacing:.06em;text-transform:uppercase;
+}
+.obra-BE01 { background:var(--be01);color:#8B3A0A; }
+.obra-BE03 { background:var(--be03);color:#1A4E72; }
+.obra-BE06 { background:var(--be06);color:#1E5C1E; }
+.obra-BE09 { background:var(--be09);color:#5B1A72; }
+.obra-SUPR { background:var(--supr);color:#7A5C00; }
+.obra-OBRA { background:var(--obra);color:#4A1A6E; }
 
-  .modal {
-    background: var(--surface);
-    border-radius: 14px;
-    box-shadow: var(--shadow-lg);
-    max-width: 420px;
-    width: 90%;
-    overflow: hidden;
-    animation: slideUp 0.2s ease;
-  }
-  .modal-top {
-    padding: 22px 24px 16px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-  }
-  .modal-icon {
-    width: 42px; height: 42px; border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.3rem; flex-shrink: 0;
-  }
-  .modal-icon.daily    { background: var(--daily-bg); }
-  .modal-icon.weekly   { background: var(--weekly-bg); }
-  .modal-icon.cafe     { background: var(--cafe-bg); }
-  .modal-icon.inovacao { background: var(--inovacao-bg); }
+/* TABLE */
+.table-card {
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);
+}
+.table-header {
+  padding:14px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.table-title { font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3); }
+.table-count { font-size:.75rem;color:var(--text-3); }
 
-  .modal-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: 1.25rem;
-    line-height: 1.2;
-    color: var(--text-primary);
-  }
-  .modal-date {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    margin-top: 3px;
-    letter-spacing: 0.04em;
-  }
-  .modal-body { padding: 18px 24px 22px; }
-  .modal-meta {
-    display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
-  }
-  .modal-meta-pill {
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 99px;
-    letter-spacing: 0.04em;
-  }
-  .modal-meta-pill.daily    { background: var(--daily-bg);    color: var(--daily-text); }
-  .modal-meta-pill.weekly   { background: var(--weekly-bg);   color: var(--weekly-text); }
-  .modal-meta-pill.cafe     { background: var(--cafe-bg);     color: var(--cafe-text); }
-  .modal-meta-pill.inovacao { background: var(--inovacao-bg); color: var(--inovacao-text); }
+.data-table { width:100%;border-collapse:collapse; }
+.data-table th {
+  font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-3);background:var(--surface-2);
+  padding:9px 14px;text-align:left;border-bottom:1px solid var(--border);
+}
+.data-table td {
+  padding:10px 14px;font-size:.8rem;color:var(--text-2);
+  border-bottom:1px solid var(--border-soft);vertical-align:middle;
+}
+.data-table tr:last-child td { border-bottom:none; }
+.data-table tr:hover td { background:var(--bg); }
+.data-table .col-hours { font-family:'DM Serif Display',serif;font-size:.95rem;color:var(--text-1);font-weight:normal; }
 
-  .modal-desc {
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-    line-height: 1.65;
-  }
-  .modal-close-btn {
-    display: block;
-    margin-top: 18px;
-    width: 100%;
-    padding: 10px;
-    background: var(--text-primary);
-    color: #fff;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-    letter-spacing: 0.04em;
-    transition: opacity 0.15s;
-  }
-  .modal-close-btn:hover { opacity: 0.85; }
+.btn-del {
+  font-size:.68rem;color:var(--text-3);background:none;border:none;cursor:pointer;
+  padding:3px 7px;border-radius:var(--radius-xs);transition:all var(--transition);
+  font-family:'DM Sans',sans-serif;
+}
+.btn-del:hover { background:#FDE8D8;color:#8B3A0A; }
 
-  /* ── WEEK-ROW LABEL (opcional) ── */
-  .week-label {
-    grid-column: 1 / -1;
-    padding: 4px 12px;
-    background: var(--surface-2);
-    border-bottom: 1px solid var(--border);
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
+.empty-state {
+  text-align:center;padding:40px 20px;color:var(--text-3);font-size:.82rem;
+}
+.empty-state .big { font-size:1.8rem;margin-bottom:8px; }
 
-  @media (max-width: 700px) {
-    .header { padding: 20px 18px 18px; }
-    .legend-bar { padding: 12px 18px; gap: 14px; }
-    .month-nav-wrap { padding: 16px 18px 0; }
-    .calendar-section { padding: 16px 18px 0; }
-    .cal-day { min-height: 90px; padding: 7px 6px 5px; }
-    .event-card { font-size: 0.62rem; padding: 3px 5px; }
-    .day-num { font-size: 0.72rem; }
-  }
+/* TOAST */
+.toast {
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  background:var(--text-1);color:#fff;font-size:.78rem;font-weight:500;
+  padding:10px 18px;border-radius:var(--radius-sm);
+  box-shadow:var(--shadow-lg);
+  opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;
+  pointer-events:none;
+}
+.toast.show { opacity:1;transform:translateY(0); }
+
+/* ═══════════════════════════════════════════
+   MODAL (Calendar)
+═══════════════════════════════════════════ */
+.modal-overlay {
+  display:none;position:fixed;inset:0;
+  background:rgba(26,25,22,.45);z-index:500;
+  align-items:center;justify-content:center;
+  backdrop-filter:blur(3px);
+}
+.modal-overlay.open { display:flex;animation:fadeUp .18s ease; }
+.modal {
+  background:var(--surface);border-radius:14px;
+  box-shadow:var(--shadow-lg);max-width:400px;width:90%;overflow:hidden;
+}
+.modal-top { padding:20px 22px 14px;border-bottom:1px solid var(--border);display:flex;gap:14px;align-items:flex-start; }
+.modal-icon { width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0; }
+.modal-icon.daily    { background:var(--daily-bg); }
+.modal-icon.weekly   { background:var(--weekly-bg); }
+.modal-icon.cafe     { background:var(--cafe-bg); }
+.modal-icon.inovacao { background:var(--innov-bg); }
+.modal-ev-title { font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--text-1); }
+.modal-ev-date { font-size:.72rem;color:var(--text-3);margin-top:2px; }
+.modal-body { padding:16px 22px 20px; }
+.modal-pills { display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap; }
+.modal-pill { font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:99px; }
+.modal-pill.daily    { background:var(--daily-bg);color:var(--daily-tx); }
+.modal-pill.weekly   { background:var(--weekly-bg);color:var(--weekly-tx); }
+.modal-pill.cafe     { background:var(--cafe-bg);color:var(--cafe-tx); }
+.modal-pill.inovacao { background:var(--innov-bg);color:var(--innov-tx); }
+.modal-desc { font-size:.82rem;color:var(--text-2);line-height:1.65; }
+.modal-close {
+  display:block;margin-top:16px;width:100%;padding:9px;
+  background:var(--text-1);color:#fff;border:none;border-radius:var(--radius-sm);
+  font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;
+  transition:opacity var(--transition);letter-spacing:.03em;
+}
+.modal-close:hover { opacity:.85; }
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:680px) {
+  .app-bar { padding:0 16px; }
+  .legend-bar,.month-nav-wrap,.cal-section,.panel-wrap { padding-left:16px;padding-right:16px; }
+  .cal-day { min-height:80px; }
+  .form-group.span2 { grid-column:span 1; }
+}
 </style>
 </head>
 <body>
 
-<!-- HEADER -->
-<div class="header">
-  <div>
-    <div class="header-sub">Calendário Operacional · 2026</div>
-    <div class="header-title">Rotina <span>Suprimentos</span></div>
+<!-- ══ APP BAR ══ -->
+<header class="app-bar">
+  <div class="app-brand">
+    <div class="dot"></div>
+    Rotina <em>Suprimentos</em> &thinsp;2026
   </div>
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('cal',this)">📅 Calendário de Rotinas</button>
+    <button class="tab-btn"        onclick="switchTab('act',this)">📊 Painel de Atividades</button>
+  </nav>
+</header>
+
+<!-- ══════════════════════════════════════
+     ABA 1 — CALENDÁRIO
+══════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-cal">
+
+  <!-- LEGEND -->
+  <div class="legend-bar">
+    <span class="legend-lbl">Legenda:</span>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--daily-dot)"></div><div class="legend-text"><b>Daily</b> — 15 min + 5 min · Seg–Sex</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--weekly-dot)"></div><div class="legend-text"><b>Weekly</b> — 30 min · Toda Terça</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--cafe-dot)"></div><div class="legend-text"><b>Café com Cotação</b> — 30 min · 1ª Segunda</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--innov-dot)"></div><div class="legend-text"><b>Projeto Inovação</b> — 30–60 min · Toda Sexta</div></div>
+  </div>
+
+  <!-- MONTH NAV -->
+  <div class="month-nav-wrap">
+    <div class="month-nav" id="monthNav"></div>
+  </div>
+
+  <!-- CALENDAR SECTIONS -->
+  <div id="calContainer"></div>
+
+</div><!-- /tab-cal -->
+
+<!-- ══════════════════════════════════════
+     ABA 2 — PAINEL DE ATIVIDADES
+══════════════════════════════════════ -->
+<div class="tab-panel" id="tab-act">
+<div class="panel-wrap">
+
+  <div class="panel-title">Painel de Atividades &amp; Horas</div>
+  <div class="panel-sub">Registre as demandas do time e acompanhe as horas por obra em tempo real.</div>
+
+  <!-- FORM -->
+  <div class="form-card">
+    <div class="form-card-title">Nova Atividade</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label" for="f-date">Data</label>
+        <input class="form-input" type="date" id="f-date">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="f-colab">Colaborador</label>
+        <input class="form-input" type="text" id="f-colab" placeholder="Nome do colaborador">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="f-obra">Obra / Projeto</label>
+        <select class="form-select" id="f-obra">
+          <option value="">Selecione…</option>
+          <option>BE01</option>
+          <option>BE03</option>
+          <option>BE06</option>
+          <option>BE09</option>
+          <option>SUPR</option>
+          <option>OBRA</option>
+        </select>
+      </div>
+      <div class="form-group span2">
+        <label class="form-label" for="f-desc">Descrição da Demanda</label>
+        <input class="form-input" type="text" id="f-desc" placeholder="Descreva brevemente a atividade…">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="f-hours">Tempo Gasto (h)</label>
+        <input class="form-input" type="number" id="f-hours" min="0.25" max="24" step="0.25" placeholder="Ex: 1.5">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" onclick="registerActivity()">＋ Registrar Atividade</button>
+      <button class="btn-secondary" onclick="exportCSV()">↓ Exportar CSV</button>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics-row" id="metricsRow"></div>
+
+  <!-- TABLE -->
+  <div class="table-card">
+    <div class="table-header">
+      <span class="table-title">Histórico de Registros</span>
+      <span class="table-count" id="tableCount">0 registros</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="data-table" id="actTable">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Colaborador</th>
+            <th>Obra</th>
+            <th>Demanda</th>
+            <th>Horas</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="actBody"></tbody>
+      </table>
+    </div>
+  </div>
+
 </div>
-
-<!-- LEGEND -->
-<div class="legend-bar">
-  <span class="legend-label">Legenda:</span>
-
-  <div class="legend-item">
-    <div class="legend-dot" style="background:var(--daily-dot)"></div>
-    <div class="legend-text"><strong>Daily</strong> — 15 min manhã + 5 min tarde · Diário (Seg–Sex)</div>
-  </div>
-  <div class="legend-item">
-    <div class="legend-dot" style="background:var(--weekly-dot)"></div>
-    <div class="legend-text"><strong>Weekly</strong> — 30 min · Toda Terça-feira</div>
-  </div>
-  <div class="legend-item">
-    <div class="legend-dot" style="background:var(--cafe-dot)"></div>
-    <div class="legend-text"><strong>Café com Cotação</strong> — 30 min · 1ª Segunda do mês</div>
-  </div>
-  <div class="legend-item">
-    <div class="legend-dot" style="background:var(--inovacao-dot)"></div>
-    <div class="legend-text"><strong>Projeto Inovação</strong> — 30–60 min · Toda Sexta-feira</div>
-  </div>
-</div>
-
-<!-- MONTH NAVIGATION -->
-<div class="month-nav-wrap">
-  <div class="month-nav" id="monthNav"></div>
-</div>
-
-<!-- CALENDAR SECTIONS (inserted by JS) -->
-<div id="calendarContainer"></div>
+</div><!-- /tab-act -->
 
 <!-- MODAL -->
-<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
-  <div class="modal" id="modal">
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
     <div class="modal-top">
-      <div class="modal-icon" id="modalIcon">📅</div>
+      <div class="modal-icon" id="mIcon"></div>
       <div>
-        <div class="modal-title" id="modalTitle"></div>
-        <div class="modal-date" id="modalDate"></div>
+        <div class="modal-ev-title" id="mTitle"></div>
+        <div class="modal-ev-date"  id="mDate"></div>
       </div>
     </div>
     <div class="modal-body">
-      <div class="modal-meta" id="modalMeta"></div>
-      <div class="modal-desc" id="modalDesc"></div>
-      <button class="modal-close-btn" onclick="document.getElementById('modalOverlay').classList.remove('open')">Fechar</button>
+      <div class="modal-pills" id="mPills"></div>
+      <div class="modal-desc"  id="mDesc"></div>
+      <button class="modal-close" onclick="closeModal()">Fechar</button>
     </div>
   </div>
 </div>
 
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
 <script>
-// ─── DATA DEFINITIONS ────────────────────────────────────────────────
-const MONTHS = [
-  { idx: 5,  name: 'Junho',     short: 'Jun' },
-  { idx: 6,  name: 'Julho',     short: 'Jul' },
-  { idx: 7,  name: 'Agosto',    short: 'Ago' },
-  { idx: 8,  name: 'Setembro',  short: 'Set' },
-  { idx: 9,  name: 'Outubro',   short: 'Out' },
-  { idx: 10, name: 'Novembro',  short: 'Nov' },
-  { idx: 11, name: 'Dezembro',  short: 'Dez' }
-];
-
-const WEEK_DAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'];
-const WEEK_DAYS_LONG = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira'];
-
-const EVENTS = {
-  daily: {
-    id: 'daily',
-    label: 'Daily',
-    icon: '☀️',
-    duration: '15 min (manhã) + 5 min (tarde)',
-    desc: 'Manhã (15 min): Alinhamento das atividades diárias prioritárias e identificação de restrições. Tarde (5 min): Alinhamento de fechamento — o que foi feito, o que não deu tempo de fazer e o porquê.',
-    cls: 'daily',
-    shortLabel: 'Daily'
-  },
-  weekly: {
-    id: 'weekly',
-    label: 'Weekly',
-    icon: '📋',
-    duration: '30 minutos',
-    desc: 'Fechamento do ciclo semanal de pedidos das obras. Divisão de demandas e atribuição de prioridades utilizando a Curva ABC. Meta: finalizar todas as demandas até a sexta-feira da mesma semana.',
-    cls: 'weekly',
-    shortLabel: 'Weekly'
-  },
-  cafe: {
-    id: 'cafe',
-    label: 'Café com Cotação',
-    icon: '☕',
-    duration: '30 minutos',
-    desc: 'Reunião mensal de resultados. Acompanhamento de KPIs e metas do setor.',
-    cls: 'cafe',
-    shortLabel: 'Café c/ Cotação'
-  },
-  inovacao: {
-    id: 'inovacao',
-    label: 'Projeto Inovação',
-    icon: '🚀',
-    duration: '30 a 60 minutos',
-    desc: 'Verificação do andamento das atividades dos projetos de inovação. Fracionamento dos projetos em etapas menores. Utilização do Miro para o desenho e mapeamento das etapas.',
-    cls: 'inovacao',
-    shortLabel: 'Inovação'
-  }
-};
-
-const DAY_NAMES_BR = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
-const MONTH_NAMES_BR = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-
-// ─── HELPER: get events for a given Date ─────────────────────────────
-function getEventsForDay(date) {
-  const dow = date.getDay(); // 0=Sun 1=Mon ... 6=Sat
-  if (dow === 0 || dow === 6) return []; // weekend
-
-  const events = [];
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  const day = date.getDate();
-
-  // Daily → all weekdays
-  events.push(EVENTS.daily);
-
-  // Weekly (Tuesday = 2)
-  if (dow === 2) {
-    events.push(EVENTS.weekly);
-  }
-
-  // Café com Cotação → first Monday of month
-  if (dow === 1) {
-    // First Monday: day <= 7
-    if (day <= 7) {
-      events.push(EVENTS.cafe);
-    }
-  }
-
-  // Projeto Inovação → all Fridays
-  if (dow === 5) {
-    events.push(EVENTS.inovacao);
-  }
-
-  return events;
+/* ── TAB SWITCH ──────────────────────────────── */
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
 }
 
-// ─── BUILD CALENDAR ───────────────────────────────────────────────────
+/* ── TOAST ───────────────────────────────────── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ══════════════════════════════════════════════
+   ABA 1 — CALENDAR ENGINE
+══════════════════════════════════════════════ */
+const MONTHS_CAL = [
+  {idx:5,name:'Junho'},{idx:6,name:'Julho'},{idx:7,name:'Agosto'},
+  {idx:8,name:'Setembro'},{idx:9,name:'Outubro'},{idx:10,name:'Novembro'},{idx:11,name:'Dezembro'}
+];
+const WD_SHORT = ['Seg','Ter','Qua','Qui','Sex'];
+const WD_LONG  = ['segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira'];
+
+const EV_DEF = {
+  daily:   {id:'daily',   label:'Daily',             icon:'☀️', cls:'daily',    dur:'15 min manhã + 5 min tarde', freq:'Diário (Seg–Sex)', short:'Daily',
+             desc:'Manhã (15 min): Alinhamento das atividades diárias prioritárias e identificação de restrições. Tarde (5 min): Alinhamento de fechamento — o que foi feito, o que não deu tempo de fazer e o porquê.'},
+  weekly:  {id:'weekly',  label:'Weekly',            icon:'📋', cls:'weekly',   dur:'30 minutos',                 freq:'Toda Terça-feira',  short:'Weekly',
+             desc:'Fechamento do ciclo semanal de pedidos das obras. Divisão de demandas e atribuição de prioridades utilizando a Curva ABC. Meta: finalizar todas as demandas até a sexta-feira da mesma semana.'},
+  cafe:    {id:'cafe',    label:'Café com Cotação',  icon:'☕', cls:'cafe',     dur:'30 minutos',                 freq:'1ª Segunda do mês', short:'Café c/ Cotação',
+             desc:'Reunião mensal de resultados. Acompanhamento de KPIs e metas do setor.'},
+  inovacao:{id:'inovacao',label:'Projeto Inovação',  icon:'🚀', cls:'inovacao', dur:'30 a 60 minutos',            freq:'Toda Sexta-feira',  short:'Inovação',
+             desc:'Verificação do andamento das atividades dos projetos de inovação. Fracionamento dos projetos em etapas menores. Utilização do Miro para o desenho e mapeamento das etapas.'}
+};
+
+function eventsForDay(date) {
+  const dow = date.getDay();
+  if (dow === 0 || dow === 6) return [];
+  const evs = [EV_DEF.daily];
+  if (dow === 2) evs.push(EV_DEF.weekly);
+  if (dow === 1 && date.getDate() <= 7) evs.push(EV_DEF.cafe);
+  if (dow === 5) evs.push(EV_DEF.inovacao);
+  return evs;
+}
+
 function buildCalendar() {
   const nav = document.getElementById('monthNav');
-  const container = document.getElementById('calendarContainer');
+  const cont = document.getElementById('calContainer');
 
-  MONTHS.forEach((m, mi) => {
-    // NAV BUTTON
+  MONTHS_CAL.forEach((m, mi) => {
     const btn = document.createElement('button');
     btn.className = 'month-btn' + (mi === 0 ? ' active' : '');
     btn.textContent = m.name;
-    btn.dataset.mi = mi;
     btn.addEventListener('click', () => switchMonth(mi));
     nav.appendChild(btn);
 
-    // SECTION
-    const section = document.createElement('div');
-    section.className = 'calendar-section' + (mi === 0 ? ' active' : '');
-    section.id = 'section-' + mi;
-    section.innerHTML = buildMonthHTML(m, 2026);
-    container.appendChild(section);
+    const sec = document.createElement('div');
+    sec.className = 'cal-section' + (mi === 0 ? ' active' : '');
+    sec.id = 'cs-' + mi;
+    sec.innerHTML = buildMonthHTML(m, 2026);
+    cont.appendChild(sec);
   });
+}
+
+function switchMonth(mi) {
+  document.querySelectorAll('.month-btn').forEach((b,i) => b.classList.toggle('active', i===mi));
+  document.querySelectorAll('.cal-section').forEach((s,i) => s.classList.toggle('active', i===mi));
 }
 
 function buildMonthHTML(m, year) {
   const monthIdx = m.idx;
   const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
-  const firstDay = new Date(year, monthIdx, 1).getDay(); // 0=Sun
+  const firstDow = new Date(year, monthIdx, 1).getDay(); // 0=Sun
 
-  // Convert to Mon-based: Mon=0 ... Sun=6
-  // If firstDay=0 (Sun) → 6; else firstDay-1
-  const firstWeekday = (firstDay === 0) ? 6 : (firstDay - 1);
+  // Mon-based (0=Mon…4=Fri, 5=Sat, 6=Sun)
+  const firstMonBased = (firstDow === 0) ? 6 : firstDow - 1;
 
-  // We show Mon–Fri only. Build a flat array of cells per row.
-  // Each row = [Mon, Tue, Wed, Thu, Fri]
-  // firstWeekday: 0=Mon,1=Tue,...,4=Fri,5=Sat(skip),6=Sun(skip)
+  let html = `<div class="cal-month-title">${m.name} <span>${year}</span></div>`;
+  html += `<div class="cal-grid"><div class="cal-head">`;
+  WD_SHORT.forEach(d => { html += `<div class="cal-head-cell">${d}</div>`; });
+  html += `</div><div class="cal-body">`;
 
-  let html = `<div class="month-title">${m.name} <span>${year}</span></div>`;
-  html += `<div class="cal-grid">`;
-  html += `<div class="cal-header">`;
-  WEEK_DAYS.forEach(d => { html += `<div class="cal-header-cell">${d}</div>`; });
-  html += `</div>`;
-  html += `<div class="cal-body" id="body-${monthIdx}">`;
-
-  // Figure out which calendar day # falls on which Mon-Fri column
-  // We iterate week by week
-  // Find the first Monday on or before day 1
-  // dayOfWeek of day 1 in 0=Mon basis: firstWeekday
-  // Days before day 1 in first row: firstWeekday (if <=4, else we skip that row)
-
-  // Build rows
-  let currentDay = 1;
-  let colOfDay1 = firstWeekday; // 0=Mon...4=Fri, 5=Sat,6=Sun
-
-  // If day 1 lands on Sat or Sun, advance to next Mon
-  // colOfDay1 tells us which weekday col day 1 falls in (within Mon-Fri view)
-  // For Sat (5) or Sun (6): the first visible day is next Mon
-
-  // We'll iterate by weeks (Mon to Fri), filling in actual day numbers
-  // startOffset: how many Mon-Fri cells are empty before day 1
-  // If day1 is Mon: startOffset=0; Tue:1; Wed:2; Thu:3; Fri:4; Sat/Sun: next Mon=0 but day# must advance
-
-  let startOffset;
-  let firstVisibleDay;
-  if (colOfDay1 <= 4) {
-    startOffset = colOfDay1; // 0..4
-    firstVisibleDay = 1;
-  } else {
-    // day 1 is on Sat(5) or Sun(6), next Mon is day 2 (for Sun) or day 3 (for Sat)
-    startOffset = 0;
-    firstVisibleDay = (colOfDay1 === 6) ? 2 : 3; // Sun→Mon is +1; Sat→Mon is +2
-    // Adjust: If colOfDay1=5 (Sat), Mon is day 1+2=3
-    //         If colOfDay1=6 (Sun), Mon is day 1+1=2
-    firstVisibleDay = colOfDay1 === 5 ? 3 : 2;
+  // Build rows: each row is Mon-Fri. Cells = null (empty) or day number.
+  let row = [];
+  // Leading empties
+  const leadEmpty = Math.min(firstMonBased, 4);
+  if (firstMonBased <= 4) {
+    for (let i = 0; i < firstMonBased; i++) row.push(null);
   }
 
-  // Total Mon-Fri cells needed
   let rows = [];
-  let row = [];
-  // Fill empty cells at start
-  for (let i = 0; i < startOffset; i++) row.push(null);
-  // Fill actual days — skip Sat/Sun
-  // We need to map calendar days to Mon-Fri columns
-  // For each calendar day from 1..daysInMonth, get its Mon-Fri position
   for (let d = 1; d <= daysInMonth; d++) {
     const date = new Date(year, monthIdx, d);
-    const dow = date.getDay(); // 0=Sun 1=Mon ... 6=Sat
-    if (dow === 0 || dow === 6) continue; // skip Sat/Sun
+    const dow = date.getDay();
+    if (dow === 0 || dow === 6) continue;
     row.push(d);
     if (row.length === 5) { rows.push(row); row = []; }
   }
@@ -608,24 +583,18 @@ function buildMonthHTML(m, year) {
     rows.push(row);
   }
 
-  rows.forEach((r, ri) => {
+  rows.forEach(r => {
     r.forEach((d, ci) => {
-      if (d === null) {
-        html += `<div class="cal-day empty"></div>`;
-      } else {
-        const date = new Date(year, monthIdx, d);
-        const evs = getEventsForDay(date);
-        const dateStr = `${d < 10 ? '0'+d : d}/${(monthIdx+1) < 10 ? '0'+(monthIdx+1) : (monthIdx+1)}/2026`;
-        const weekdayName = WEEK_DAYS_LONG[ci]; // 0=seg...4=sex
-        html += `<div class="cal-day">`;
-        html += `<div class="day-num">${d}</div>`;
-        evs.forEach(ev => {
-          html += `<div class="event-card ${ev.cls}" onclick="openModal('${ev.id}','${dateStr}','${weekdayName}')" title="${ev.label}">
-            <div class="event-dot"></div>${ev.shortLabel}
-          </div>`;
-        });
-        html += `</div>`;
-      }
+      if (d === null) { html += `<div class="cal-day empty"></div>`; return; }
+      const date = new Date(year, monthIdx, d);
+      const evs = eventsForDay(date);
+      const ds = `${String(d).padStart(2,'0')}/${String(monthIdx+1).padStart(2,'0')}/2026`;
+      html += `<div class="cal-day"><div class="day-num">${d}</div>`;
+      evs.forEach(ev => {
+        html += `<div class="ev-card ${ev.cls}" onclick="openModal('${ev.id}','${ds}','${WD_LONG[ci]}')">
+          <div class="ev-dot"></div>${ev.short}</div>`;
+      });
+      html += `</div>`;
     });
   });
 
@@ -633,44 +602,163 @@ function buildMonthHTML(m, year) {
   return html;
 }
 
-// ─── MONTH SWITCH ─────────────────────────────────────────────────────
-function switchMonth(mi) {
-  document.querySelectorAll('.month-btn').forEach((b,i) => b.classList.toggle('active', i===mi));
-  document.querySelectorAll('.calendar-section').forEach((s,i) => s.classList.toggle('active', i===mi));
-}
-
-// ─── MODAL ───────────────────────────────────────────────────────────
-function openModal(eventId, dateStr, weekdayName) {
-  const ev = EVENTS[eventId];
-  document.getElementById('modalIcon').className = 'modal-icon ' + ev.cls;
-  document.getElementById('modalIcon').textContent = ev.icon;
-  document.getElementById('modalTitle').textContent = ev.label;
-  document.getElementById('modalDate').textContent = `${weekdayName.charAt(0).toUpperCase() + weekdayName.slice(1)}, ${dateStr}`;
-  document.getElementById('modalMeta').innerHTML = `
-    <span class="modal-meta-pill ${ev.cls}">⏱ ${ev.duration}</span>
-    <span class="modal-meta-pill ${ev.cls}">${
-      ev.id === 'daily' ? '📅 Diário (Seg–Sex)' :
-      ev.id === 'weekly' ? '📅 Toda Terça-feira' :
-      ev.id === 'cafe' ? '📅 1ª Segunda do mês' :
-      '📅 Toda Sexta-feira'
-    }</span>
-  `;
-  document.getElementById('modalDesc').textContent = ev.desc;
+/* ── MODAL ───────────────────────────────────── */
+function openModal(eid, dateStr, weekday) {
+  const ev = EV_DEF[eid];
+  document.getElementById('mIcon').className = 'modal-icon ' + ev.cls;
+  document.getElementById('mIcon').textContent = ev.icon;
+  document.getElementById('mTitle').textContent = ev.label;
+  document.getElementById('mDate').textContent = weekday.charAt(0).toUpperCase() + weekday.slice(1) + ', ' + dateStr;
+  document.getElementById('mPills').innerHTML =
+    `<span class="modal-pill ${ev.cls}">⏱ ${ev.dur}</span>
+     <span class="modal-pill ${ev.cls}">📅 ${ev.freq}</span>`;
+  document.getElementById('mDesc').textContent = ev.desc;
   document.getElementById('modalOverlay').classList.add('open');
 }
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
 
-function closeModal(e) {
-  if (e.target === document.getElementById('modalOverlay')) {
-    document.getElementById('modalOverlay').classList.remove('open');
-  }
+/* ══════════════════════════════════════════════
+   ABA 2 — ACTIVITY PANEL
+══════════════════════════════════════════════ */
+const STORAGE_KEY = 'suprimentos_activities_v1';
+const OBRAS = ['BE01','BE03','BE06','BE09','SUPR','OBRA'];
+const OBRA_COLORS = { BE01:'#E8783A', BE03:'#2E86C1', BE06:'#27AE60', BE09:'#8E44AD', SUPR:'#D4AA00', OBRA:'#9B59B6' };
+
+let activities = [];
+
+function loadActivities() {
+  try { activities = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e) { activities = []; }
 }
 
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') document.getElementById('modalOverlay').classList.remove('open');
-});
+function saveActivities() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(activities)); }
+  catch(e) { showToast('⚠️ localStorage indisponível neste contexto.'); }
+}
 
-// ─── INIT ─────────────────────────────────────────────────────────────
-buildCalendar();
+function registerActivity() {
+  const date  = document.getElementById('f-date').value;
+  const colab = document.getElementById('f-colab').value.trim();
+  const obra  = document.getElementById('f-obra').value;
+  const desc  = document.getElementById('f-desc').value.trim();
+  const hours = parseFloat(document.getElementById('f-hours').value);
+
+  if (!date)        { showToast('⚠️ Informe a data.'); return; }
+  if (!colab)       { showToast('⚠️ Informe o colaborador.'); return; }
+  if (!obra)        { showToast('⚠️ Selecione a obra/projeto.'); return; }
+  if (!desc)        { showToast('⚠️ Descreva a demanda.'); return; }
+  if (isNaN(hours)||hours<=0) { showToast('⚠️ Informe um tempo válido.'); return; }
+
+  const record = { id: Date.now(), date, colab, obra, desc, hours };
+  activities.unshift(record);
+  saveActivities();
+  renderTable();
+  renderMetrics();
+  showToast('✅ Atividade registrada!');
+
+  // Clear fields except date
+  document.getElementById('f-colab').value = '';
+  document.getElementById('f-obra').value = '';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-hours').value = '';
+}
+
+function deleteActivity(id) {
+  activities = activities.filter(a => a.id !== id);
+  saveActivities();
+  renderTable();
+  renderMetrics();
+  showToast('🗑️ Registro removido.');
+}
+
+function renderTable() {
+  const tbody = document.getElementById('actBody');
+  document.getElementById('tableCount').textContent = activities.length + ' registro' + (activities.length !== 1 ? 's' : '');
+
+  if (activities.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="big">📋</div>Nenhuma atividade registrada ainda.</div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = activities.map(a => {
+    const [y,mo,d] = a.date.split('-');
+    const dateFormatted = `${d}/${mo}/${y}`;
+    return `<tr>
+      <td>${dateFormatted}</td>
+      <td><b>${escHtml(a.colab)}</b></td>
+      <td><span class="obra-badge obra-${a.obra}">${a.obra}</span></td>
+      <td>${escHtml(a.desc)}</td>
+      <td class="col-hours">${a.hours % 1 === 0 ? a.hours + 'h' : a.hours.toFixed(2) + 'h'}</td>
+      <td><button class="btn-del" onclick="deleteActivity(${a.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderMetrics() {
+  const totals = {};
+  OBRAS.forEach(o => totals[o] = 0);
+  activities.forEach(a => { if(totals[a.obra] !== undefined) totals[a.obra] += a.hours; });
+
+  const maxH = Math.max(...Object.values(totals), 1);
+
+  document.getElementById('metricsRow').innerHTML = OBRAS.map(obra => {
+    const h = totals[obra];
+    const pct = Math.round((h / maxH) * 100);
+    const col = OBRA_COLORS[obra];
+    return `<div class="metric-card">
+      <div class="metric-obra">${obra}</div>
+      <div class="metric-hours">${h % 1 === 0 ? h : h.toFixed(1)}</div>
+      <div class="metric-unit">horas</div>
+      <div class="metric-bar-wrap">
+        <div class="metric-bar" style="width:${pct}%;background:${col}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function exportCSV() {
+  if (activities.length === 0) { showToast('⚠️ Nenhuma atividade para exportar.'); return; }
+  const BOM = '\uFEFF';
+  const header = 'Data,Colaborador,Obra,Demanda,Horas';
+  const rows = activities.map(a => {
+    const [y,mo,d] = a.date.split('-');
+    return [`${d}/${mo}/${y}`, csvCell(a.colab), csvCell(a.obra), csvCell(a.desc), a.hours].join(',');
+  });
+  const csv = BOM + header + '\n' + rows.join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `suprimentos_atividades_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ CSV exportado!');
+}
+
+function csvCell(v) {
+  const s = String(v);
+  return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s.replace(/"/g,'""')}"` : s;
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ── INIT ────────────────────────────────────── */
+(function init() {
+  // Set today's date in form
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById('f-date').value = today;
+
+  // Build calendar
+  buildCalendar();
+
+  // Load & render activities
+  loadActivities();
+  renderTable();
+  renderMetrics();
+})();
 </script>
 </body>
 </html>
